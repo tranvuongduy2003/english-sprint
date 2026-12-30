@@ -29,6 +29,9 @@ protected Vercel preview. GitHub Actions records the preview URL after its smoke
    Deployments come from GitHub Actions using the prebuilt output. Keep automatic Vercel
    Git deployments disabled for this project. Vercel serves the SPA and rewrites `/api/*`
    to Render so the session cookie uses the preview origin.
+   [Vercel labels a new project's first deployment Production](https://vercel.com/docs/deployments/environments#first-deployment).
+   For a replacement project, initialize it with a placeholder deployment before enabling
+   the workflow. The workflow verifies that the application artifact was deployed to Preview.
 4. In GitHub, configure the `staging` Environment to allow deployments from the `staging`
    branch. Set the following environment variables and secrets.
 

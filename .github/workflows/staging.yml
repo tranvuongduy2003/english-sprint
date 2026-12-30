@@ -72,8 +72,13 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          preview="$(vercel deploy --prebuilt --yes --meta "stagingCommit=$GITHUB_SHA")"
+          preview="$(vercel deploy --prebuilt --yes --environment preview --meta "stagingCommit=$GITHUB_SHA")"
           [[ "$preview" =~ ^https://[a-z0-9-]+\.vercel\.app$ ]]
+          curl --fail --silent --show-error --max-time 30 \
+            --header "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v13/deployments/${preview#https://}?teamId=$VERCEL_ORG_ID" \
+            | jq -e --arg project "$VERCEL_PROJECT_ID" --arg commit "$GITHUB_SHA" \
+              '.projectId == $project and .meta.stagingCommit == $commit and (.target == null or .target == "preview")'
           echo "url=$preview" >> "$GITHUB_OUTPUT"
 
       - name: Verify the preview and same-origin API
