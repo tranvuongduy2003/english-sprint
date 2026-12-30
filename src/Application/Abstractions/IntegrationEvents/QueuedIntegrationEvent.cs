@@ -1,0 +1,3 @@
+namespace EnglishSprint.Application.Abstractions.IntegrationEvents;
+
+public sealed record QueuedIntegrationEvent(IIntegrationEvent IntegrationEvent);

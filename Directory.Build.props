@@ -1,0 +1,24 @@
+﻿<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <Authors>tranvuongduy2003</Authors>
+    <Company>English Sprint</Company>
+    <Product>English Sprint</Product>
+    <Copyright>Copyright Â© $([System.DateTime]::UtcNow.Year) English Sprint</Copyright>
+    <RepositoryUrl>https://github.com/tranvuongduy2003/english-sprint</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+</Project>

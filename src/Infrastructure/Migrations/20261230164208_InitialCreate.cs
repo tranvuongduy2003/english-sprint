@@ -1,0 +1,101 @@
+using System;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+
+#nullable disable
+
+namespace EnglishSprint.Infrastructure.Migrations;
+
+/// <inheritdoc />
+public partial class InitialCreate : Migration
+{
+    /// <inheritdoc />
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.EnsureSchema(
+            name: "app");
+
+        migrationBuilder.CreateTable(
+            name: "users",
+            schema: "app",
+            columns: table => new
+            {
+                id = table.Column<Guid>(type: "uuid", nullable: false),
+                account_id = table.Column<long>(type: "bigint", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityAlwaysColumn),
+                display_name = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                email = table.Column<string>(type: "character varying(254)", maxLength: 254, nullable: false),
+                password_hash = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                role = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
+                created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                updated_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                row_version = table.Column<long>(type: "bigint", nullable: false, defaultValue: 1L)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_users", x => x.id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "user_sessions",
+            schema: "app",
+            columns: table => new
+            {
+                id = table.Column<Guid>(type: "uuid", nullable: false),
+                user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                expires_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                last_seen_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                revoked_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_user_sessions", x => x.id);
+                table.ForeignKey(
+                    name: "FK_user_sessions_users_user_id",
+                    column: x => x.user_id,
+                    principalSchema: "app",
+                    principalTable: "users",
+                    principalColumn: "id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateIndex(
+            name: "ix_user_sessions_expires",
+            schema: "app",
+            table: "user_sessions",
+            column: "expires_at");
+
+        migrationBuilder.CreateIndex(
+            name: "ix_user_sessions_user",
+            schema: "app",
+            table: "user_sessions",
+            column: "user_id");
+
+        migrationBuilder.CreateIndex(
+            name: "ux_users_account_id",
+            schema: "app",
+            table: "users",
+            column: "account_id",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "ux_users_email",
+            schema: "app",
+            table: "users",
+            column: "email",
+            unique: true);
+    }
+
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.DropTable(
+            name: "user_sessions",
+            schema: "app");
+
+        migrationBuilder.DropTable(
+            name: "users",
+            schema: "app");
+    }
+}
