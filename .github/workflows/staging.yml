@@ -78,7 +78,9 @@ jobs:
             --header "Authorization: Bearer $VERCEL_TOKEN" \
             "https://api.vercel.com/v13/deployments/${preview#https://}?teamId=$VERCEL_ORG_ID" \
             | jq -e --arg project "$VERCEL_PROJECT_ID" --arg commit "$GITHUB_SHA" \
-              '.projectId == $project and .meta.stagingCommit == $commit and (.target == null or .target == "preview")'
+              '(.project.id // .projectId) == $project and
+               (.meta.stagingCommit // .meta.githubCommitSha) == $commit and
+               (.target == null or .target == "preview")'
           echo "url=$preview" >> "$GITHUB_OUTPUT"
 
       - name: Verify the preview and same-origin API
