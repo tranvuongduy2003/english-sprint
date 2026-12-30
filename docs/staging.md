@@ -1,3 +1,15 @@
+---
+doc_schema: english-sprint-doc-v1
+doc_kind: runbook
+doc_id: english_sprint.staging
+title: Staging deployment
+status: active
+owner: builder
+language: en
+source_documents:
+  - docs/technical.md
+---
+
 # Staging deployment
 
 Staging uses the `staging` branch and synthetic fixtures. The deployment workflow runs

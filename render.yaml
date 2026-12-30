@@ -3,8 +3,9 @@ services:
     name: english-sprint-api-staging
     runtime: docker
     plan: free
+    region: oregon
     branch: staging
-    autoDeployTrigger: off
+    autoDeployTrigger: "off"
     healthCheckPath: /api/health
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
