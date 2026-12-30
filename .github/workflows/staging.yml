@@ -26,10 +26,10 @@ jobs:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: yarn
@@ -59,7 +59,7 @@ jobs:
               exit 1
             fi
           done
-          vercel project inspect "$VERCEL_PROJECT_ID" --token "$VERCEL_TOKEN" >/dev/null
+          vercel project inspect --yes >/dev/null
 
       - name: Deploy and verify the Render API
         env:
@@ -72,7 +72,7 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          preview="$(vercel deploy --prebuilt --yes --token "$VERCEL_TOKEN" --meta "stagingCommit=$GITHUB_SHA")"
+          preview="$(vercel deploy --prebuilt --yes --meta "stagingCommit=$GITHUB_SHA")"
           [[ "$preview" =~ ^https://[a-z0-9-]+\.vercel\.app$ ]]
           echo "url=$preview" >> "$GITHUB_OUTPUT"
 
