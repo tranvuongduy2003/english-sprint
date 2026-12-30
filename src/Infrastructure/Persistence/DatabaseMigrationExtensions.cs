@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace EnglishSprint.Infrastructure.Persistence;
 
@@ -13,7 +14,7 @@ public static class DatabaseMigrationExtensions
         CancellationToken cancellationToken = default)
     {
         var environment = host.Services.GetRequiredService<IHostEnvironment>();
-        if (!environment.IsDevelopment())
+        if (!environment.IsDevelopment() && !environment.IsStaging())
         {
             return;
         }
@@ -23,6 +24,11 @@ public static class DatabaseMigrationExtensions
 
         var logger = host.Services.GetRequiredService<ILoggerFactory>()
             .CreateLogger(typeof(DatabaseMigrationExtensions));
+
+        if (environment.IsStaging() && !StagingDatabase.IsValid(connectionString))
+        {
+            throw new InvalidOperationException("Staging requires a direct, TLS-verified Neon staging database connection.");
+        }
 
         if (string.IsNullOrWhiteSpace(connectionString))
         {
@@ -45,7 +51,7 @@ public static class DatabaseMigrationExtensions
         {
             logger.LogError(
                 exception,
-                "Failed to apply EF Core migrations during Development startup.");
+                "Failed to apply EF Core migrations during startup.");
             throw;
         }
     }

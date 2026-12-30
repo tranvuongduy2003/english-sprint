@@ -1,0 +1,16 @@
+**
+!global.json
+!Directory.Build.props
+!Directory.Packages.props
+!src/
+!src/**
+**/bin
+**/obj
+**/.env*
+**/secrets/
+**/appsettings.*.local.json
+**/appsettings.local.json
+**/appsettings.Secrets.json
+**/secrets.json
+**/*.pfx
+**/*.key

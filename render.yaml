@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: english-sprint-api-staging
+    runtime: docker
+    plan: free
+    branch: staging
+    autoDeployTrigger: off
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Staging
+      - key: ConnectionStrings__App
+        sync: false

@@ -58,7 +58,7 @@ Use English Sprint branding and teacher-reviewed materials for independent pract
 | DEC-02 | Both modes use the student's registered grade, enforced by the server. |
 | DEC-03 | Teachers schedule assignments and set attempt limits. |
 | DEC-04 | Students can revise answers until confirmation with feedback in practice, or until submission or expiry in exams. Exam review follows the approved release policy. |
-| DEC-05 | FE, API, database and media run on localhost using synthetic data. Real accounts, classroom LAN, public hosting and a student pilot require a separate release decision. |
+| DEC-05 | The first release runs on localhost using synthetic data. A separate cloud staging environment is authorized for synthetic verification. Real accounts, classroom LAN, a production release and a student pilot require a separate release decision. |
 | DEC-06 | Teachers review and approve content. |
 | DEC-07 | The grade bank changes over time. Active counts follow publication and archival. The reported historical count of 9,000 is an inventory reference. |
 | DEC-08 | Teachers configure exam question count and duration. The default preset is 200 questions and 30 minutes. |
@@ -137,7 +137,7 @@ Refer to DEC-01–08 in Section 0.1. The corresponding OQs need not be asked aga
 | OQ-06 (partial) | N and D are flexibly configurable by the teacher; 200/30 is a preset, the optional mix remains to be finalized. |
 | OQ-09 | Students may return and edit answers if not submitted/expired and the answers have not been revealed; no exam feedback before submission. Practice questions are locked after confirmation and reveal. |
 | OQ-14 (partial) | Teacher is the reviewer; the bank need not contain exactly 9,000 questions, and the teacher can add/edit/delete them. Sources and the specific review process require verification. |
-| OQ-19 (scope finalized) | Localhost dev/test only, with no real users yet; no current LAN/hosting/domain. The dev OS/runtime must be selected; actual deployment topology is deferred. |
+| OQ-19 (scope finalized) | Localhost development and isolated cloud staging use synthetic data. Production hosting and the classroom LAN remain deferred. |
 
 ### Functional Open Questions
 

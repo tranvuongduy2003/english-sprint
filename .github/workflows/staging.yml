@@ -1,0 +1,90 @@
+name: Staging
+
+on:
+  push:
+    branches: [staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: english-sprint-staging
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    if: vars.STAGING_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    environment: staging
+    env:
+      RENDER_API_ORIGIN: ${{ vars.RENDER_API_ORIGIN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: web/yarn.lock
+
+      - name: Build and package the frontend preview
+        env:
+          VITE_API_URL: /
+        run: |
+          yarn --cwd web install --frozen-lockfile
+          yarn --cwd web build
+          node scripts/staging/package-preview.mjs
+
+      - name: Install pinned Vercel CLI
+        run: npm install --global vercel@69.11.1
+
+      - name: Check deployment configuration
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          for setting in RENDER_API_KEY RENDER_SERVICE_ID VERCEL_ORG_ID VERCEL_PROJECT_ID VERCEL_TOKEN VERCEL_AUTOMATION_BYPASS_SECRET; do
+            if [[ -z "${!setting}" ]]; then
+              echo "::error::Missing staging setting $setting"
+              exit 1
+            fi
+          done
+          vercel project inspect "$VERCEL_PROJECT_ID" --token "$VERCEL_TOKEN" >/dev/null
+
+      - name: Deploy and verify the Render API
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+        run: bash scripts/staging/deploy-render.sh
+
+      - name: Publish the protected Vercel preview
+        id: preview
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          preview="$(vercel deploy --prebuilt --yes --token "$VERCEL_TOKEN" --meta "stagingCommit=$GITHUB_SHA")"
+          [[ "$preview" =~ ^https://[a-z0-9-]+\.vercel\.app$ ]]
+          echo "url=$preview" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the preview and same-origin API
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          request=(curl --silent --show-error --max-time 30
+            --header "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET")
+          "${request[@]}" --fail "$PREVIEW_URL/login" > "$RUNNER_TEMP/staging-login.html"
+          grep -q 'id="root"' "$RUNNER_TEMP/staging-login.html"
+          "${request[@]}" --fail "$PREVIEW_URL/api/health" | jq -e '.status == "ok"'
+          [[ "$("${request[@]}" --output /dev/null --write-out '%{http_code}' "$PREVIEW_URL/api/auth/me")" == 401 ]]
+          printf 'Staging preview for `%s`: %s\n' "$GITHUB_SHA" "$PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"

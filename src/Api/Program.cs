@@ -28,7 +28,10 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsStaging())
+{
+    app.UseHttpsRedirection();
+}
 app.MapEndpoints(EnglishSprint.Api.AssemblyReference.Assembly);
 
 app.Run();

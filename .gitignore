@@ -38,6 +38,7 @@ e2e/playwright-report/
 # Node / frontend
 node_modules/
 web/dist/
+/.vercel/
 web/src/generated/
 
 # OpenAPI build output (committed contract is contracts/openapi/api.v1.yaml)

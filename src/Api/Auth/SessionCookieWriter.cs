@@ -17,32 +17,27 @@ internal static class SessionCookieWriter
             maxAge = TimeSpan.FromHours(sessionOptions.ExpirationHours);
         }
 
-        httpContext.Response.Cookies.Append(
-            sessionOptions.CookieName,
-            sessionId.ToString("D"),
-            new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = httpContext.Request.IsHttps,
-                SameSite = ResolveSameSiteMode(httpContext),
-                MaxAge = maxAge,
-                Path = "/",
-            });
+        var cookieOptions = CreateOptions(httpContext);
+        cookieOptions.MaxAge = maxAge;
+        httpContext.Response.Cookies.Append(sessionOptions.CookieName, sessionId.ToString("D"), cookieOptions);
     }
 
     public static void Delete(HttpContext httpContext, AuthSessionOptions sessionOptions)
     {
-        httpContext.Response.Cookies.Delete(
-            sessionOptions.CookieName,
-            new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = httpContext.Request.IsHttps,
-                SameSite = ResolveSameSiteMode(httpContext),
-                Path = "/",
-            });
+        httpContext.Response.Cookies.Delete(sessionOptions.CookieName, CreateOptions(httpContext));
     }
 
-    private static SameSiteMode ResolveSameSiteMode(HttpContext httpContext) =>
-        httpContext.Request.IsHttps ? SameSiteMode.None : SameSiteMode.Lax;
+    private static CookieOptions CreateOptions(HttpContext httpContext)
+    {
+        var isStaging = httpContext.RequestServices.GetRequiredService<IHostEnvironment>().IsStaging();
+        var isHttps = httpContext.Request.IsHttps;
+
+        return new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = isStaging || isHttps,
+            SameSite = !isStaging && isHttps ? SameSiteMode.None : SameSiteMode.Lax,
+            Path = "/",
+        };
+    }
 }

@@ -38,6 +38,17 @@ storage is implemented and verify isolated restore. Confirm local socket binding
 dependency endpoints private. The in-memory event channel is available for
 non-durable notifications. Deadline processing must recover from downtime through PostgreSQL.
 
+## Cloud staging
+
+The `staging` branch uses a separate Render API service, a dedicated synthetic-only Neon
+PostgreSQL database and protected Vercel preview deployments. GitHub Actions runs the
+local CI suite before releasing the tested commit to Render and publishing the frontend
+preview. The frontend proxies `/api` through its own HTTPS origin. Staging session cookies
+are Secure, HttpOnly and SameSite=Lax, and authorization remains in the API.
+Render terminates HTTPS and the API applies EF Core migrations before starting in Staging.
+Staging seed fixtures require explicit opt-in and a staging-specific credential.
+See [staging deployment](staging.md) for provisioning, validation and recovery.
+
 ## Learning modules and capacity
 
 ### Module responsibilities
