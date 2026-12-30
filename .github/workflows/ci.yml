@@ -63,7 +63,7 @@ jobs:
         run: yarn --cwd e2e install --frozen-lockfile
 
       - name: Install Playwright browsers
-        run: yarn --cwd e2e playwright install --with-deps chromium
+        run: yarn --cwd e2e playwright install chromium
 
       - name: Verify e2e environment
         run: |
