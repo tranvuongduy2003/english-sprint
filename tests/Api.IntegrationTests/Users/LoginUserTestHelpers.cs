@@ -28,7 +28,7 @@ internal static class LoginUserTestHelpers
         problem.Should().NotBeNull();
         problem!.Status.Should().Be(StatusCodes.Status401Unauthorized);
         problem.Code.Should().Be(LoginErrors.InvalidCredentialsCode);
-        problem.Detail.Should().Contain("Email or password is incorrect");
+        problem.Detail.Should().Contain("Username or password is incorrect");
 
         return problem;
     }

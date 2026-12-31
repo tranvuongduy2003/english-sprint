@@ -1,12 +1,15 @@
 import { z } from 'zod'
 
 export const loginFormSchema = z.object({
-  email: z
+  username: z
     .string()
     .trim()
-    .min(1, 'Email is required.')
-    .max(254, 'Email cannot exceed 254 characters.')
-    .email('Email address format is invalid.'),
+    .min(1, 'Username is required.')
+    .max(64, 'Username cannot exceed 64 characters.')
+    .regex(
+      /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/,
+      'Username must start with a letter or digit and use only ASCII letters, digits, dots, underscores or hyphens.',
+    ),
   password: z.string().min(1, 'Password is required.'),
 })
 

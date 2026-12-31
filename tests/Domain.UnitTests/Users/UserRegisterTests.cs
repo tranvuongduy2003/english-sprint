@@ -14,6 +14,7 @@ public class UserRegisterTests
         var user = RegisterUser(UserRole.User);
 
         user.Id.Value.Should().NotBe(Guid.Empty);
+        user.Username.Value.Should().Be("jane");
         user.DisplayName.Value.Should().Be("Jane User");
         user.Email.Value.Should().Be("jane@example.com");
         user.Role.Should().Be(UserRole.User);
@@ -65,6 +66,7 @@ public class UserRegisterTests
         string displayName = "Jane User",
         string email = "Jane@Example.com") =>
         User.Register(
+            Username.Create("Jane"),
             DisplayName.Create(displayName),
             EmailAddress.Create(email),
             PasswordHash.Create("hashed-password-stub"),

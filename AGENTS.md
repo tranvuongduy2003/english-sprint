@@ -108,6 +108,23 @@ Use the relevant skill first for scoped work:
 
 ## Build and test
 
+Use the repository scripts for local Aspire and EF Core operations:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Start-Aspire.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/New-Migration.ps1 -Name AddExample
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Update-Database.ps1
+```
+
+- Start the local stack through `Start-Aspire.ps1`. Provision local services through AppHost.
+- Scaffold migrations only through `New-Migration.ps1`. Do not hand-create migration files or edit
+  generated designers or the model snapshot. Review the generated operations. If a migration needs
+  a backfill or other data transition, customize only the scaffolded `Up` and `Down` methods.
+- Use `Update-Database.ps1` for an explicit development database update. Set `ConnectionStrings__App`
+  to the intended database in the current process. Use the existing deployment workflow for staging.
+- The Codex pre-tool hook blocks direct EF CLI commands to scaffold or apply migrations and points
+  to the corresponding script.
+
 Default changed-code verification:
 
 ```powershell

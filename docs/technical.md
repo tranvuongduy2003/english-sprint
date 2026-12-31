@@ -5,7 +5,7 @@ doc_id: english_sprint.technical
 title: English Sprint architecture and verification
 status: active
 version: "1.2"
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 owner: builder
 language: en
 authority: architecture_domain_model_data_integrations_operations_and_verification
@@ -53,7 +53,9 @@ local CI suite before releasing the tested commit to Render and publishing the f
 preview. The frontend proxies `/api` through its own HTTPS origin. Staging session cookies
 are Secure, HttpOnly and SameSite=Lax, and authorization remains in the API.
 Render terminates HTTPS and the API applies EF Core migrations before starting in Staging.
-Staging seed fixtures require explicit opt-in and a staging-specific credential.
+The staging `admin` fixture requires explicit seeder opt-in and a direct, TLS-verified
+connection to the dedicated Neon staging database. The approved synthetic default credential
+is scoped to that seeder path. An operator can supply a distinct staging credential.
 See [staging deployment](staging.md) for provisioning, validation and recovery.
 
 ## Learning modules and capacity
@@ -340,15 +342,16 @@ Idempotency-Key for start/save/update/skip/confirm/finish. Same key+payload retu
 
 ## Security and operations
 
-The local foundation uses seeded email credentials and server-side HttpOnly cookie sessions. The M1
-cutover moves all roles to username/password and teacher-issued student credentials. Enforce role and object scope
+Sign-in uses username and password with server-side HttpOnly cookie sessions. PostgreSQL
+stores a unique normalized username per account. Email is a profile field. Teacher-issued student
+credentials and the numeric identity cutover are separate M1 slices. Enforce role and object scope
 server-side, with active enrollment and revocation checks for protected requests. Handle CSRF,
 rate limiting and session expiry through the approved identity design. Apply least access to
 media and to answer-bearing records. Keep answer keys, explanations and private transcripts
 out of in-exam payloads and metadata. Redact credentials, user data, answer contents and
 session values from logs. Track request latency and errors, import dispositions, expiry lag
-and start/finalization outcomes. Guard synthetic seed/reset against execution outside the approved
-local test environment. Student data fields, password recovery and retention are product
+and start/finalization outcomes. Guard synthetic seed/reset so that fixtures can be provisioned
+only on loopback development databases or in the approved staging seeder path. Student data fields, password recovery and retention are product
 approval gates.
 
 ### Practical threat model

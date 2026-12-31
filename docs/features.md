@@ -5,7 +5,7 @@ doc_id: english_sprint.features
 title: English Sprint features and acceptance
 status: active
 version: "1.2"
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 owner: builder
 language: en
 authority: observable_product_behavior_acceptance_and_delivery_status
@@ -18,7 +18,10 @@ source_documents:
 
 ## Delivery snapshot
 
-The foundation provides private sign-in with synthetic email credentials, sign-out, session bootstrap and an admin policy check. Public registration is unavailable. Teacher account issuance and learning workflows are tracked in the milestones below.
+The foundation covers private sign-in, sign-out, session bootstrap and an admin policy check.
+M1 introduces username and password as the sole sign-in credentials, starting with the
+synthetic accounts. Public registration is unavailable. Teacher account issuance and learning
+workflows are tracked in the milestones below.
 Proposed requirements stay subject to Project Owner approval. The [spec index](specs/README.md)
 tracks implementation order.
 
@@ -106,7 +109,7 @@ The BE checks permissions at every endpoint and object ID; hiding UI buttons is 
 
 | Screen | Minimum content/interaction |
 |---|---|
-| Login | ID/username, password/individual access code; error messages must not disclose account existence; teacher help; loading state |
+| Login | Username and password; error messages must not disclose account existence; teacher help; loading state |
 | Student home | Display name, authorized grade, active question count by grade from API, mode selector, resume, history |
 | Instructions | Mode rules, Start button, neutral audio test, timing guidance |
 | Quiz | Current question/dynamic N, progress, timer only in exam; practice Confirm to reveal; exam Save, Previous/Next, question navigator, Submit; explicit error/retry and unsaved/saved states |
@@ -183,9 +186,13 @@ DRAFT → IN_REVIEW → PUBLISHED → QUARANTINED/ARCHIVED.
 
 FR-001–006/057.
 
-- A visitor can sign in with the username and password of an issued account. Public registration endpoints and screens
+- A visitor can sign in with the username and password of a seeded or issued account.
+  The sign-in form and API accept credentials by username only. Public registration endpoints and screens
   cannot create accounts. Unauthenticated protected requests return 401 and cross-role or
   cross-class access is denied by the API.
+- An operator can explicitly provision the synthetic `admin` fixture on isolated cloud staging.
+  The account can sign in and use the existing Admin policy. Repeated provisioning targets the
+  same fixture account.
 - A teacher can create grade 3, 4 or 5 classes and manage their roster. CSV import
   reports row errors, creates unique accounts and preserves class ownership boundaries.
 - A student sees the registered grade. A tampered request cannot confer another grade or

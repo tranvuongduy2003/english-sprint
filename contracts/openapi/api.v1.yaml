@@ -11,12 +11,12 @@ components:
       type: object
     LoginUserRequest:
       properties:
-        email:
-          type: string
         password:
           type: string
+        username:
+          type: string
       required:
-        - email
+        - username
         - password
       type: object
     LoginUserResponse:

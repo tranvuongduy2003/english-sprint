@@ -9,6 +9,8 @@ public sealed class UserRecord
 
     public long AccountId { get; private set; }
 
+    public required string Username { get; set; }
+
     public required string DisplayName { get; set; }
 
     public required string Email { get; set; }

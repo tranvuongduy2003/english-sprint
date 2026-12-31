@@ -406,6 +406,27 @@ Test-GuardAllowsOrDenies -Payload $denyPatchEnvPayload -ShouldDeny $true -Label 
 Test-GuardAllowsOrDenies -Payload $allowBuildPayload -ShouldDeny $false -Label 'dotnet build'
 Test-GuardAllowsOrDenies -Payload $allowExecBuildPayload -ShouldDeny $false -Label 'exec dotnet build'
 
+$migrationCommandCases = @(
+    @{ Command = 'dotnet ef migrations add AddExample'; Deny = $true },
+    @{ Command = 'dotnet tool run dotnet-ef -- database update'; Deny = $true },
+    @{ Command = 'Set-Location src; dotnet-ef.exe database update'; Deny = $true },
+    @{ Command = 'powershell -NoProfile -ExecutionPolicy Bypass -File scripts/New-Migration.ps1 -Name AddExample'; Deny = $false },
+    @{ Command = '& .\scripts\Update-Database.ps1'; Deny = $false },
+    @{ Command = 'dotnet ef migrations list'; Deny = $false },
+    @{ Command = 'rg "dotnet ef migrations add" scripts'; Deny = $false }
+)
+foreach ($case in $migrationCommandCases) {
+    $payload = @{
+        tool_name = 'exec_command'
+        session_id = 'policy-test'
+        tool_input = @{ cmd = $case.Command }
+    } | ConvertTo-Json -Compress
+    Test-GuardAllowsOrDenies -Payload $payload -ShouldDeny $case.Deny -Label "migration command: $($case.Command)"
+}
+
+$denyMigrationWritePayload = '{"tool_name":"Write","session_id":"policy-test","tool_input":{"file_path":"src/Infrastructure/Migrations/20261231000000_AddExample.cs"}}'
+Test-GuardAllowsOrDenies -Payload $denyMigrationWritePayload -ShouldDeny $true -Label 'manual migration write'
+
 Test-VerifyPlanIncludesHarnessPolicy -Path '.codex/config.toml' -Label 'config change'
 Test-VerifyPlanIncludesHarnessPolicy -Path 'web/AGENTS.md' -Label 'nested AGENTS change'
 $telemetryPayload = '{"session_id":"policy-test","source":"startup"}'

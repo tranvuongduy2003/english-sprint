@@ -24,6 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="EnglishSprint.Api.IntegrationTests" />
     <ProjectReference Include="..\Application\EnglishSprint.Application.csproj" />
     <ProjectReference Include="..\Infrastructure\EnglishSprint.Infrastructure.csproj" />
     <ProjectReference Include="..\Contracts\EnglishSprint.Contracts.csproj" />

@@ -21,7 +21,8 @@ Applies to `src/Infrastructure/**`.
 ## EF Core migrations
 
 - Existing shared migrations are immutable once published.
-- Generate new migrations with EF tooling and review them before keeping them.
+- Follow the root `AGENTS.md` scripts to scaffold and explicitly apply migrations. Review each
+  generated migration before keeping it.
 - Make required fields, max lengths, indexes, foreign keys, delete behavior, defaults, concurrency tokens, and schema names explicit.
 - Update integration tests when persistence behavior changes.
 

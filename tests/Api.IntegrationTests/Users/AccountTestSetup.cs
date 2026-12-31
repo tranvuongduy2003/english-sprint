@@ -15,16 +15,17 @@ internal static class AccountTestSetup
 
     public static async Task<User> SeedUserAsync(
         this IntegrationTestFixture fixture,
-        string displayName,
+        string username,
         string email,
         string password,
-        UserRole role = UserRole.User)
+        UserRole role = UserRole.User,
+        string? displayName = null)
     {
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
         var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
         var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDatabaseContext>();
-        var user = User.Register(DisplayName.Create(displayName), EmailAddress.Create(email),
+        var user = User.Register(Username.Create(username), DisplayName.Create(displayName ?? username), EmailAddress.Create(email),
             hasher.Hash(Password.Create(password)), role, DateTimeOffset.UtcNow);
 
         await users.AddAsync(user);
@@ -36,9 +37,10 @@ internal static class AccountTestSetup
         this IntegrationTestFixture fixture, HttpClient client, string? email = null)
     {
         var suffix = Guid.NewGuid().ToString("N")[..8];
+        var username = $"test_{suffix}";
         email ??= $"test_{suffix}@example.com";
-        var user = await fixture.SeedUserAsync($"Test User {suffix}", email, FixturePassword);
-        using var response = await client.PostAsJsonAsync("/api/auth/login", new LoginUserRequest(email, FixturePassword));
+        var user = await fixture.SeedUserAsync(username, email, FixturePassword, displayName: $"Test User {suffix}");
+        using var response = await client.PostAsJsonAsync("/api/auth/login", new LoginUserRequest(username, FixturePassword));
         response.EnsureSuccessStatusCode();
         return user.Id.Value;
     }

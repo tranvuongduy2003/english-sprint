@@ -5,6 +5,7 @@ const DATA_DIR = resolve(__dirname, "../../src/DataSeeder/Data");
 
 export interface SeedUser {
   id: string;
+  username: string;
   displayName: string;
   email: string;
   role: "Admin" | "User";

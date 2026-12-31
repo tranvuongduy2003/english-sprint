@@ -47,7 +47,7 @@ internal sealed class AuthEndpoint : IEndpoint
         HttpContext httpContext,
         IOptions<AuthSessionOptions> sessionOptions)
     {
-        var result = await sender.Send(new LoginUserCommand(request.Email, request.Password));
+        var result = await sender.Send(new LoginUserCommand(request.Username, request.Password));
 
         if (!result.IsSuccess)
         {

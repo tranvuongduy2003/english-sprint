@@ -33,11 +33,12 @@ public sealed class SessionPersistenceTests(IntegrationTestFixture fixture)
         var client = fixture.Factory.CreateClient(
             new WebApplicationFactoryClientOptions { HandleCookies = true });
 
-        var seededUser = await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        var seededUser = await fixture.SeedUserAsync(username, email, password);
 
         using var loginResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, password));
+            new LoginUserRequest(username, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         loginResponse.Headers.Should().ContainKey("Set-Cookie");
@@ -82,11 +83,12 @@ public sealed class SessionPersistenceTests(IntegrationTestFixture fixture)
         var email = $"lifetime_{suffix}@example.com";
         const string password = "SecurePass1!";
 
-        var seededUser = await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        var seededUser = await fixture.SeedUserAsync(username, email, password);
 
         using var loginResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, password));
+            new LoginUserRequest(username, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
@@ -122,11 +124,12 @@ public sealed class SessionPersistenceTests(IntegrationTestFixture fixture)
         var email = $"expired_{suffix}@example.com";
         const string password = "SecurePass1!";
 
-        await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        await fixture.SeedUserAsync(username, email, password);
 
         using var loginResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, password));
+            new LoginUserRequest(username, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
@@ -155,11 +158,12 @@ public sealed class SessionPersistenceTests(IntegrationTestFixture fixture)
         var email = $"revoked_{suffix}@example.com";
         const string password = "SecurePass1!";
 
-        await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        await fixture.SeedUserAsync(username, email, password);
 
         using var loginResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, password));
+            new LoginUserRequest(username, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
@@ -187,11 +191,12 @@ public sealed class SessionPersistenceTests(IntegrationTestFixture fixture)
         var email = $"cache_{suffix}@example.com";
         const string password = "SecurePass1!";
 
-        var seededUser = await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        var seededUser = await fixture.SeedUserAsync(username, email, password);
 
         using var loginResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, password));
+            new LoginUserRequest(username, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 

@@ -4,7 +4,7 @@ doc_kind: implementation_spec
 doc_id: spec-20261230090001-private-identity-and-classrooms
 title: English Sprint private identity and classrooms
 status: proposed
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 owner: builder
 language: en
 applies_to: M1 private identity and classrooms
@@ -20,7 +20,7 @@ This spec defines the first product change after the [private sign-in foundation
 
 ## Problem and scope
 
-The foundation signs in with seeded email credentials and exposes `User` and `Admin` roles. Public registration is unavailable. The initial PostgreSQL schema generates unique numeric account IDs. Authentication and session owner references use GUIDs until the M1 identity change. English Sprint needs teacher-issued individual accounts and server-enforced class and grade access before any bank, practice, or exam feature references an account.
+The initial foundation shipped with seeded email sign-in and exposes `User` and `Admin` roles. Public registration is unavailable. The initial PostgreSQL schema generates unique numeric account IDs. Authentication and session owner references use GUIDs until the M1 identity change. English Sprint needs teacher-issued individual accounts and server-enforced class and grade access before any bank, practice, or exam feature references an account.
 
 M1 covers numeric identity cutover, private sign-in and sign-out, class and roster management, credential issuance and recovery, account and enrollment disabling, session revocation, student data minimization, synthetic fixtures, and their API and browser evidence. Teachers manage assigned classes and their rosters. Students sign in individually and see their own registered grade. Admin operations require an explicit administrative policy and are audited where applicable. Access to learning content and reports belongs to the later milestones that introduce those operations.
 
@@ -31,6 +31,64 @@ M1 covers numeric identity cutover, private sign-in and sign-out, class and rost
 | FR-004–005, AT-10, AT-20 | Scoped issuance and password recovery, disable and revocation, and redacted audit evidence. Staff sign-in uses username and password under the approved local scope. |
 | FR-006, AT-08 | Account and session handling across browser contexts and repeated requests. Saved responses and attempt resume are verified in M3 and M4. |
 | DEC-05, FR-057 | Aspire on localhost with persistent PostgreSQL and fictional classroom fixtures for the identity journeys. |
+
+## Username sign-in and staging admin fixture
+
+This first M1 slice delivers the sign-in portion of M1-04 and M1-10 for the existing
+`User` and `Admin` roles, with an API and browser verification fixture under DEC-05,
+FR-001 and FR-057. The staging operator provisions the synthetic Admin fixture and verifies
+Admin authorization. Local developers and tests use the existing two synthetic roles.
+
+### In scope
+
+- `POST /api/auth/login` requires `username` and `password`. Trim surrounding username
+  whitespace, require 1–64 ASCII letters, digits, dots, underscores or hyphens starting with
+  a letter or digit, then normalize letters to lowercase. Verify the password as submitted.
+- Reject an incomplete login body with the existing `400` path and invalid field values with
+  `422` ProblemDetails keyed by the corresponding field. A well-formed unknown username or
+  incorrect password returns the same `401` invalid-credentials response. Keep the login
+  response, profile updates and session bootstrap compatible with existing consumers.
+- Persist the normalized username in PostgreSQL as a required, unique value. Add a migration
+  after `InitialCreate`. Backfill the shipped fixture IDs with `admin` and `user` and each
+  other row with `account-<account_id>` using its existing generated numeric account ID.
+  Match the fixture by its stable row ID. Backfill preserves account IDs, roles, password
+  hashes, email profile data and session ownership. Editing the profile email leaves sign-in
+  credentials independent of that edit.
+- Update the committed OpenAPI login request schema, regenerate the typed client through the
+  contract workflow and use the installed shadcn form primitives for the username input.
+  Give the field a Vietnamese username label and username autocomplete. Keep password-manager,
+  pending, error and authenticated navigation behavior in the existing form flow.
+- Keep the local loopback seed and its existing password for both fixtures. With explicit
+  staging opt-in and a direct, TLS-verified connection to the dedicated Neon staging database,
+  the seeder provisions only the synthetic `admin` fixture with the approved default
+  staging credential. The existing optional password override must be distinct from the local
+  fixture credential, contain at least 20 characters and meet ordinary password rules.
+  Apply the default credential exception only inside the guarded staging seeder and store
+  its hash through the existing password hasher. Keep credentials and connection details out
+  of logs and errors.
+
+### Out of scope
+
+The later M1 slices cover the authoritative numeric identity and session revocation cutover,
+Teacher and Student role rollout, classroom management, teacher-issued accounts, recovery,
+disabling and associated audit behavior. They depend on the mapping, access, data and lifecycle
+decisions in the next section. Provisioning the fixture through a deployment workflow or on API
+startup is outside this slice.
+
+### Acceptance criteria for this slice
+
+| ID | Given, when, then |
+|---|---|
+| M1-LOGIN-01 | Given either a fresh database or one with the initial schema, when the username migration runs, then normalized usernames are required and unique. Existing fixture rows map to `admin` and `user`. Other rows get deterministic `account-<account_id>` names. Existing account data and session ownership reconcile. |
+| M1-LOGIN-02 | Given a valid admin or user fixture, when the client submits the username and matching password, including a case variation or surrounding username whitespace, then the API creates the correct cookie session and applies the account's existing role. Refresh reflects that identity and sign-out clears access. Updating the profile email leaves the same username usable. |
+| M1-LOGIN-03 | Given an email-only body, an email address in the username field, other malformed username values, an empty password, an unknown username or an incorrect password, when a client calls login, then the applicable `400`, `422` or `401` path rejects the request without issuing a session. Unknown usernames and incorrect passwords share one response. |
+| M1-LOGIN-04 | Given an opted-in staging seed run with the verified staging connection, when the operator runs the seeder with the default or a valid override, then the synthetic `admin` fixture can sign in with the selected credential and access Admin operations. Repeating the run targets the same account and leaves any existing demo or unrelated rows untouched. Missing opt-in, an invalid staging target, or an invalid configured override prevents provisioning. The local fixture run continues to provision both loopback fixtures with its existing credential. |
+| M1-LOGIN-05 | Given the built web application and local synthetic fixtures, when a visitor signs in through the username form, then its request follows the generated OpenAPI contract, its input supports username autocomplete and its successful, rejected and signed-out journeys render through the existing auth flow. |
+
+Verify these criteria with the PostgreSQL migration and API integration suite, staging seeder
+guard and credential tests, OpenAPI verification, web build and Playwright auth journeys
+through the local Aspire topology. Live staging smoke verification uses the protected preview
+once the code has been promoted and the fixture provisioned. See the [staging runbook](../staging.md).
 
 ## Approved defaults and remaining decisions
 
@@ -75,9 +133,10 @@ source specs before implementing the affected slice.
 ## Implementation order and verification
 
 1. Verify that a clean PostgreSQL database initializes with `InitialCreate`, generates unique numeric account IDs, and preserves valid account and session relationships under the foundation model.
-2. Resolve remaining cutover decisions and document mapping, backup and rollback. Make numeric account identity authoritative and ship session revocation, username/password transport, the generated client, and updated auth journeys together.
-3. Add classroom, teacher assignment, enrollment, roster import, and lifecycle operations on numeric keys. Verify scope and atomic state transitions with PostgreSQL integration tests and cover cached revocation paths.
-4. Verify the typed UI and synthetic identity journeys through Aspire. Run the repository changed-code verifier, the contract check, backend tests, web build, and Playwright auth coverage. Record first startup, the M1 identity migration, and isolated restore evidence and carry the staged both-mode checks forward into M3 and M4.
+2. Deliver the username sign-in and staging admin fixture slice with its migration, generated client and updated auth journeys.
+3. Resolve remaining cutover decisions and document mapping, backup and rollback. Make numeric account identity authoritative and ship the session revocation cutover.
+4. Add classroom, teacher assignment, enrollment, roster import, and lifecycle operations on numeric keys. Verify scope and atomic state transitions with PostgreSQL integration tests and cover cached revocation paths.
+5. Verify the typed UI and synthetic identity journeys through Aspire. Run the repository changed-code verifier, the contract check, backend tests, web build, and Playwright auth coverage. Record first startup, the M1 identity migration, and isolated restore evidence and carry the staged both-mode checks forward into M3 and M4.
 
 ### Initial schema acceptance
 

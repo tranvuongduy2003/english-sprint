@@ -32,7 +32,7 @@ The AppHost project is `src/AppHost/` (Aspire). It orchestrates the local dev st
 
 ## When to use
 
-Use this MCP once the AppHost is **already running** (started via `$aspire-mcp` or `powershell -NoProfile -ExecutionPolicy Bypass -File dotnet run --project src/AppHost/EnglishSprint.AppHost.csproj`) to:
+Use this MCP once `scripts/Start-Aspire.ps1` has started the AppHost to:
 
 - **Check resource status** - see which resources are running, starting, failed, or stopped, and whether the stack came up healthy.
 - **Read service logs** - pull logs for a specific resource (e.g. `api`, PostgreSQL) to debug a startup failure or runtime error.
@@ -42,16 +42,16 @@ Use this MCP once the AppHost is **already running** (started via `$aspire-mcp` 
 
 Reach for it whenever a question is about the *running* orchestration ("is it up?", "why did X fail to start?", "what URL is the backend on?", "show me the fake API's logs").
 
-## How it complements `$aspire-mcp`
+## Starting the AppHost
 
-- Start the AppHost with `dotnet run --project src/AppHost/EnglishSprint.AppHost.csproj` before using this skill; the MCP tools need a running AppHost to talk to.
+- Start the AppHost with `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Start-Aspire.ps1` before using this skill.
 - **This MCP** is for **querying and interacting** with that already-running AppHost: status, logs, endpoints, resource commands.
 
 If the MCP tools report no running AppHost or cannot connect, the stack is not up. Start AppHost before retrying. Do not use this skill to start the stack.
 
 ## Workflow
 
-1. Ensure the AppHost is running (`$aspire-mcp` if not).
+1. Ensure the AppHost is running. Start it with `scripts/Start-Aspire.ps1` if needed.
 2. List/inspect resources to get their names and status.
 3. For a problem resource, pull its logs and read the failing endpoints.
 4. Use endpoint discovery to get exact URLs (e.g. before driving the web with the `chrome-devtools` MCP).

@@ -13,7 +13,7 @@ From the repository root, run:
 
 ```powershell
 .\scripts\Setup-Environments.ps1
-dotnet run --project src/AppHost/EnglishSprint.AppHost.csproj
+.\scripts\Start-Aspire.ps1
 ```
 
 Aspire starts the web app at `https://localhost:5000`, the API at `https://localhost:8000`,
@@ -29,6 +29,25 @@ the default volume already contains a development schema from an earlier checkou
 `ENGLISH_SPRINT_POSTGRES_VOLUME` to a new name before starting AppHost.
 
 The in-process cache is recreated at startup.
+
+## EF Core migrations
+
+After changing the EF model, generate and review a migration:
+
+```powershell
+.\scripts\New-Migration.ps1 -Name AddExample
+```
+
+AppHost applies pending migrations at startup. To apply them explicitly to a running development
+database, load its PostgreSQL connection string into `ConnectionStrings__App` in the current
+PowerShell process and run:
+
+```powershell
+.\scripts\Update-Database.ps1
+```
+
+Both scripts restore the repository-pinned `dotnet-ef` tool. When updating the EF Core packages,
+keep its version in `.config/dotnet-tools.json` aligned with them.
 
 ## Requirements and implementation
 

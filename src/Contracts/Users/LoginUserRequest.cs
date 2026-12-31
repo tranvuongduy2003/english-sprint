@@ -1,3 +1,3 @@
 namespace EnglishSprint.Contracts.Users;
 
-public sealed record LoginUserRequest(string Email, string Password);
+public sealed record LoginUserRequest(string Username, string Password);

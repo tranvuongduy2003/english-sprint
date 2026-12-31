@@ -11,7 +11,11 @@ test.describe("User login", () => {
   });
 
   test("seed user logs in and sees dashboard", async ({ page }) => {
-    await loginPage.login(demoUser.email, SEED_PASSWORD);
+    await expect(loginPage.usernameInput).toHaveAttribute(
+      "autocomplete",
+      "username",
+    );
+    await loginPage.login(demoUser.username, SEED_PASSWORD);
 
     await page.waitForURL("/");
     await expect(
@@ -20,20 +24,31 @@ test.describe("User login", () => {
   });
 
   test("invalid credentials show error message", async () => {
-    await loginPage.login(demoUser.email, "WrongPassword123!");
+    await loginPage.login(demoUser.username, "WrongPassword123!");
 
-    await loginPage.expectRootError("Email or password is incorrect.");
+    await loginPage.expectRootError("Username or password is incorrect.");
   });
 
-  test("non-existent email shows same error (no enumeration)", async () => {
-    await loginPage.login("nobody@e2e.dev", "Whatever123!");
+  test("unknown username shows the same credentials error", async () => {
+    await loginPage.login("nobody-e2e", "Whatever123!");
 
-    await loginPage.expectRootError("Email or password is incorrect.");
+    await loginPage.expectRootError("Username or password is incorrect.");
+  });
+
+  test("an email address is rejected as a username", async ({ page }) => {
+    await loginPage.login(demoUser.email, SEED_PASSWORD);
+
+    await loginPage.expectUsernameError(
+      "Username must start with a letter or digit and use only ASCII letters, digits, dots, underscores or hyphens.",
+    );
+    await expect(page).toHaveURL("/login");
   });
 
   test("empty form shows client validation", async ({ page }) => {
     await loginPage.submitButton.click();
 
+    await loginPage.expectUsernameError("Username is required.");
+    await loginPage.expectPasswordError("Password is required.");
     await expect(page).toHaveURL("/login");
   });
 
@@ -43,7 +58,7 @@ test.describe("User login", () => {
     await page.goto("/");
     await page.waitForURL(/\/login/);
 
-    await loginPage.login(demoUser.email, SEED_PASSWORD);
+    await loginPage.login(demoUser.username, SEED_PASSWORD);
 
     await page.waitForURL("/");
   });

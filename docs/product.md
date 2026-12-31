@@ -5,7 +5,7 @@ doc_id: english_sprint.product
 title: English Sprint product scope
 status: active
 version: "1.2"
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 owner: builder
 language: en
 authority: product_intent_scope_outcomes_and_decisions
@@ -100,6 +100,9 @@ The Project Owner approved username and password as the sole sign-in method for 
 teacher-issued usernames with temporary credentials, student aliases, one grade per class and
 retained enrollment history on grade changes. The local AT-20 scope covers recovery, audit and
 privacy. MFA is outside the local release scope.
+
+The Project Owner approved a default synthetic `admin` account for opt-in provisioning on
+isolated cloud staging under DEC-05. It supports staging verification of the existing Admin role.
 
 The Project Owner approves policy and release. The technical owner prepares runtime and recovery
 evidence. The authorized teacher reviewer approves content. Individual assignments and decisions
