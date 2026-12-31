@@ -4,6 +4,9 @@ namespace EnglishSprint.Domain.UnitTests.Questions;
 
 internal static class QuestionFixtures
 {
+    internal static QuestionVersion Validate(QuestionVersionInput input) =>
+        Assert.IsType<QuestionVersion>(QuestionVersion.Validate(input).Version);
+
     internal static QuestionVersionInput Choice(long questionId = 101, long versionId = 201, int grade = 3) =>
         Common(questionId, versionId, grade, QuestionKind.Choice, "Which word names a fruit?") with
         {
