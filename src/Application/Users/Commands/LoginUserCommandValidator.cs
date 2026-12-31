@@ -1,5 +1,5 @@
-using System.Net.Mail;
 using EnglishSprint.Application.Users;
+using EnglishSprint.Domain.Users;
 using FluentValidation;
 
 namespace EnglishSprint.Application.Users.Commands;
@@ -8,36 +8,15 @@ public sealed class LoginUserCommandValidator : AbstractValidator<LoginUserComma
 {
     public LoginUserCommandValidator()
     {
-        RuleFor(command => command.Email)
-            .Must(email => !string.IsNullOrWhiteSpace(NormalizeEmail(email)))
-            .WithMessage(LoginValidationMessages.EmailRequired)
-            .Must(email => NormalizeEmail(email).Length <= 254)
-            .WithMessage(LoginValidationMessages.EmailTooLong)
-            .Must(email => BeValidEmailFormat(NormalizeEmail(email)))
-            .WithMessage(LoginValidationMessages.EmailInvalid);
+        RuleFor(command => command.Username)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .WithMessage(LoginValidationMessages.UsernameRequired)
+            .Must(Username.IsValid)
+            .WithMessage(LoginValidationMessages.UsernameInvalid);
 
         RuleFor(command => command.Password)
             .NotEmpty()
             .WithMessage(LoginValidationMessages.PasswordRequired);
-    }
-
-    private static string NormalizeEmail(string? email) => email?.Trim() ?? string.Empty;
-
-    private static bool BeValidEmailFormat(string email)
-    {
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            return false;
-        }
-
-        try
-        {
-            _ = new MailAddress(email);
-            return true;
-        }
-        catch (FormatException)
-        {
-            return false;
-        }
     }
 }

@@ -8,5 +8,5 @@ public static class LoginErrors
 
     public static readonly Error InvalidCredentials = Error.Unauthorized(
         InvalidCredentialsCode,
-        "Email or password is incorrect.");
+        "Username or password is incorrect.");
 }

@@ -32,8 +32,9 @@ public sealed class AdminAuthorizationTests(IntegrationTestFixture fixture)
         using var client = CreateClient();
 
         var email = $"user_{suffix}@example.com";
-        await fixture.SeedUserAsync($"user_{suffix}", email, "SecurePass1!");
-        using var login = await client.PostAsJsonAsync("/api/auth/login", new LoginUserRequest(email, "SecurePass1!"));
+        var username = $"user_{suffix}";
+        await fixture.SeedUserAsync(username, email, "SecurePass1!");
+        using var login = await client.PostAsJsonAsync("/api/auth/login", new LoginUserRequest(username, "SecurePass1!"));
         login.EnsureSuccessStatusCode();
 
         using var response = await client.GetAsync("/api/admin/ping");
@@ -48,12 +49,13 @@ public sealed class AdminAuthorizationTests(IntegrationTestFixture fixture)
         var email = $"admin_{suffix}@example.com";
         const string password = "SecurePass1!";
 
-        await fixture.SeedUserAsync($"admin_{suffix}", email, password, UserRole.Admin);
+        var username = $"admin_{suffix}";
+        await fixture.SeedUserAsync(username, email, password, UserRole.Admin);
 
         using var client = CreateClient();
         using var loginResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, password));
+            new LoginUserRequest(username, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 

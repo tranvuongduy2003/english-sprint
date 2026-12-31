@@ -10,7 +10,7 @@ public interface IUserRepository
 
     Task<bool> ExistsByEmailExcludingUserIdAsync(string normalizedEmail, UserId excludeUserId, CancellationToken cancellationToken = default);
 
-    Task<User?> GetByEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default);
+    Task<User?> GetByUsernameAsync(string normalizedUsername, CancellationToken cancellationToken = default);
 
     Task<(User User, long Version)?> GetProfileAsync(UserId userId, CancellationToken cancellationToken);
 

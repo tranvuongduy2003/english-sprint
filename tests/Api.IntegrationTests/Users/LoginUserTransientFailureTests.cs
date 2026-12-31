@@ -25,7 +25,8 @@ public sealed class LoginUserTransientFailureTests(IntegrationTestFixture fixtur
         var email = $"login_fail_{suffix}@example.com";
         const string password = "SecurePass1!";
 
-        var seededUser = await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        var seededUser = await fixture.SeedUserAsync(username, email, password);
 
         await using var factory = fixture.CreateFactory(ConfigureThrowOnCreateSessionStore);
         var loginClient = factory.CreateClient(
@@ -39,7 +40,7 @@ public sealed class LoginUserTransientFailureTests(IntegrationTestFixture fixtur
 
         using var loginResponse = await loginClient.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, password));
+            new LoginUserRequest(username, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
         loginResponse.Headers.Contains("Set-Cookie").Should().BeFalse(
@@ -66,9 +67,10 @@ public sealed class LoginUserTransientFailureTests(IntegrationTestFixture fixtur
         var client = fixture.Factory.CreateClient(
             new WebApplicationFactoryClientOptions { HandleCookies = true });
 
-        await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        await fixture.SeedUserAsync(username, email, password);
 
-        var loginRequest = new LoginUserRequest(email, password);
+        var loginRequest = new LoginUserRequest(username, password);
 
         var responses = await Task.WhenAll(
             client.PostAsJsonAsync("/api/auth/login", loginRequest),

@@ -1,5 +1,6 @@
 import { test, expect } from "../../fixtures/auth.fixture";
 import { demoUser } from "../../fixtures/seed-data";
+import { LoginPage } from "../../pages/login.page";
 
 test.describe("Session bootstrap", () => {
   test("session persists across page reload", async ({
@@ -28,6 +29,6 @@ test.describe("Session bootstrap", () => {
     await page.goto("/");
 
     await page.waitForURL(/\/login/);
-    await expect(page.locator("#login-email")).toBeVisible();
+    await expect(new LoginPage(page).usernameInput).toBeVisible();
   });
 });

@@ -12,7 +12,7 @@ import type { LoginFormValues } from './schemas'
 
 export const loginTransientErrorMessage = 'Something went wrong. Please try again.'
 
-export const loginInvalidCredentialsMessage = 'Email or password is incorrect.'
+export const loginInvalidCredentialsMessage = 'Username or password is incorrect.'
 
 export const loginCookiesRequiredMessage =
   'Cookies are required to stay signed in. Enable cookies for this site and try again.'

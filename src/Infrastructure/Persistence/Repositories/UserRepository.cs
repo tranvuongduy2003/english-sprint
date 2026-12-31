@@ -16,11 +16,11 @@ internal sealed class UserRepository(ApplicationDatabaseContext databaseContext)
     public Task<bool> ExistsByEmailExcludingUserIdAsync(string normalizedEmail, UserId excludeUserId, CancellationToken cancellationToken = default) =>
         databaseContext.Users.AsNoTracking().AnyAsync(user => user.Email == normalizedEmail && user.Id != excludeUserId.Value, cancellationToken);
 
-    public async Task<User?> GetByEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default)
+    public async Task<User?> GetByUsernameAsync(string normalizedUsername, CancellationToken cancellationToken = default)
     {
         var record = await databaseContext.Users
             .AsNoTracking()
-            .FirstOrDefaultAsync(user => user.Email == normalizedEmail, cancellationToken);
+            .FirstOrDefaultAsync(user => user.Username == normalizedUsername, cancellationToken);
 
         return record is null ? null : UserPersistenceMapper.ToUser(record);
     }

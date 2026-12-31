@@ -2,7 +2,7 @@ using EnglishSprint.Application.Abstractions.Messaging;
 
 namespace EnglishSprint.Application.Users.Commands;
 
-public sealed record LoginUserCommand(string Email, string Password) : ICommand<LoginUserResult>;
+public sealed record LoginUserCommand(string Username, string Password) : ICommand<LoginUserResult>;
 
 public sealed record LoginUserResult(
     Guid UserId,

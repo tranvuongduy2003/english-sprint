@@ -27,11 +27,12 @@ public sealed class LogoutUserTests(IntegrationTestFixture fixture)
 
         var client = CreateClient();
 
-        await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        await fixture.SeedUserAsync(username, email, password);
 
         using var loginResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, password));
+            new LoginUserRequest(username, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         loginResponse.Headers.Should().ContainKey("Set-Cookie");
@@ -60,11 +61,12 @@ public sealed class LogoutUserTests(IntegrationTestFixture fixture)
 
         var client = CreateClient();
 
-        await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        await fixture.SeedUserAsync(username, email, password);
 
         using var loginResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, password));
+            new LoginUserRequest(username, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
@@ -94,11 +96,12 @@ public sealed class LogoutUserTests(IntegrationTestFixture fixture)
 
         var client = CreateClient();
 
-        await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        await fixture.SeedUserAsync(username, email, password);
 
         using var loginResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, password));
+            new LoginUserRequest(username, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
@@ -118,11 +121,12 @@ public sealed class LogoutUserTests(IntegrationTestFixture fixture)
 
         var client = CreateClient();
 
-        await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        await fixture.SeedUserAsync(username, email, password);
 
         using var loginResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, password));
+            new LoginUserRequest(username, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 

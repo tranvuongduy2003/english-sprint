@@ -8,6 +8,8 @@ public sealed class User : AggregateRoot<UserId>
     {
     }
 
+    public Username Username { get; private set; } = null!;
+
     public DisplayName DisplayName { get; private set; } = null!;
 
     public EmailAddress Email { get; private set; } = null!;
@@ -21,6 +23,7 @@ public sealed class User : AggregateRoot<UserId>
     public DateTimeOffset UpdatedAt { get; private set; }
 
     public static User Register(
+        Username username,
         DisplayName displayName,
         EmailAddress email,
         PasswordHash passwordHash,
@@ -31,6 +34,7 @@ public sealed class User : AggregateRoot<UserId>
         var user = new User
         {
             Id = userId,
+            Username = username,
             DisplayName = displayName,
             Email = email,
             PasswordHash = passwordHash,
@@ -71,6 +75,7 @@ public sealed class User : AggregateRoot<UserId>
 
     public static User FromPersistence(
         UserId id,
+        Username username,
         DisplayName displayName,
         EmailAddress email,
         PasswordHash passwordHash,
@@ -80,6 +85,7 @@ public sealed class User : AggregateRoot<UserId>
         new()
         {
             Id = id,
+            Username = username,
             DisplayName = displayName,
             Email = email,
             PasswordHash = passwordHash,

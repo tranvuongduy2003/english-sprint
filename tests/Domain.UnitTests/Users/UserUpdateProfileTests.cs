@@ -7,6 +7,7 @@ public class UserUpdateProfileTests
 {
     private static User CreateTestUser() =>
         User.Register(
+            Username.Create("original-user"),
             DisplayName.Create("Original Name"),
             EmailAddress.Create("original@example.com"),
             PasswordHash.Create("hashed-password"),
@@ -31,6 +32,7 @@ public class UserUpdateProfileTests
         user.UpdateProfile(null, EmailAddress.Create("new@example.com"));
 
         user.Email.Value.Should().Be("new@example.com");
+        user.Username.Value.Should().Be("original-user");
     }
 
     [Fact]

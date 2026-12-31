@@ -2,14 +2,14 @@ import type { Locator, Page } from "@playwright/test";
 
 export class LoginPage {
   readonly page: Page;
-  readonly emailInput: Locator;
+  readonly usernameInput: Locator;
   readonly passwordInput: Locator;
   readonly submitButton: Locator;
   readonly errorAlert: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    this.emailInput = page.locator("#login-email");
+    this.usernameInput = page.getByLabel("Tên đăng nhập");
     this.passwordInput = page.locator("#login-password");
     this.submitButton = page.getByRole("button", { name: "Log in" });
     this.errorAlert = page.getByRole("alert");
@@ -19,15 +19,14 @@ export class LoginPage {
     await this.page.goto("/login");
   }
 
-  async login(email: string, password: string): Promise<void> {
-    await this.emailInput.fill(email);
+  async login(username: string, password: string): Promise<void> {
+    await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.submitButton.click();
   }
 
-  async expectEmailError(message: string): Promise<void> {
-    await this.page
-      .locator("#login-email")
+  async expectUsernameError(message: string): Promise<void> {
+    await this.usernameInput
       .locator("..")
       .getByText(message)
       .waitFor();

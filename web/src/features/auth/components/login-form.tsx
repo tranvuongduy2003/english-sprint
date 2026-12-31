@@ -39,7 +39,7 @@ export function LoginForm() {
     mode: 'onBlur',
     reValidateMode: 'onChange',
     defaultValues: {
-      email: '',
+      username: '',
       password: '',
     },
   })
@@ -47,7 +47,7 @@ export function LoginForm() {
   const loginMutation = useMutation({
     mutationFn: (values: LoginFormValues) =>
       authApi.login({
-        email: values.email,
+        username: values.username,
         password: values.password,
       }),
     onSuccess: async (response) => {
@@ -119,16 +119,18 @@ export function LoginForm() {
       ) : null}
 
       <FieldGroup>
-        <Field data-invalid={!!form.formState.errors.email}>
-          <FieldLabel htmlFor="login-email">Email</FieldLabel>
+        <Field data-invalid={!!form.formState.errors.username}>
+          <FieldLabel htmlFor="login-username">Tên đăng nhập</FieldLabel>
           <Input
-            id="login-email"
-            type="email"
-            autoComplete="email"
+            id="login-username"
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
             disabled={loginMutation.isPending}
-            {...form.register('email')}
+            {...form.register('username')}
           />
-          <FieldError errors={[form.formState.errors.email]} />
+          <FieldError errors={[form.formState.errors.username]} />
         </Field>
 
         <Field data-invalid={!!form.formState.errors.password}>

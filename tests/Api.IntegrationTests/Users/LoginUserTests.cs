@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using EnglishSprint.Api.IntegrationTests.Integration;
 using EnglishSprint.Application.Abstractions.Auth;
 using EnglishSprint.Application.Abstractions.Persistence;
-using EnglishSprint.Application.Users;
 using EnglishSprint.Application.Users.Commands;
 using EnglishSprint.Contracts.Users;
 using EnglishSprint.Domain.Users;
@@ -35,11 +34,12 @@ public sealed class LoginUserTests(IntegrationTestFixture fixture)
 
         using var loginClient = CreateClient();
 
-        var seededUser = await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        var seededUser = await fixture.SeedUserAsync(username, email, password);
 
         using var loginResponse = await loginClient.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, password));
+            new LoginUserRequest(username, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         loginResponse.Headers.Should().ContainKey("Set-Cookie");
@@ -48,17 +48,8 @@ public sealed class LoginUserTests(IntegrationTestFixture fixture)
         loginBody.Should().NotBeNull();
         loginBody!.UserId.Should().Be(seededUser.Id.Value);
         loginBody.DisplayName.Should().Be(seededUser.DisplayName.Value);
-    }
-
-    [Fact]
-    public async Task LoginUser_EndpointExists_Returns401_InvalidCredentials()
-    {
-        var request = new LoginUserRequest("user@example.com", "SecurePass1!");
-
-        using var client = CreateClient();
-        using var response = await client.PostAsJsonAsync("/api/auth/login", request);
-
-        await LoginUserTestHelpers.AssertInvalidCredentialsAsync(response);
+        loginBody.Email.Should().Be(email);
+        loginBody.Role.Should().Be(nameof(UserRole.User));
     }
 
     [Fact]
@@ -78,26 +69,26 @@ public sealed class LoginUserTests(IntegrationTestFixture fixture)
         var email = $"login_{suffix}@example.com";
         const string password = "SecurePass1!";
 
-        await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        await fixture.SeedUserAsync(username, email, password);
 
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
         var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
         var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
 
-        var normalizedEmail = EmailAddress.Create(email).Value;
-        var user = await userRepository.GetByEmailAsync(normalizedEmail);
+        var user = await userRepository.GetByUsernameAsync(username);
 
         user.Should().NotBeNull();
         passwordHasher.Verify(Password.Create(password), user!.PasswordHash).Should().BeTrue();
     }
 
     [Fact]
-    public async Task UserRepository_GetByEmailAsync_ReturnsNull_WhenUnknown()
+    public async Task UserRepository_GetByUsernameAsync_ReturnsNull_WhenUnknown()
     {
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
         var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
 
-        var user = await userRepository.GetByEmailAsync($"missing_{Guid.NewGuid():N}@example.com");
+        var user = await userRepository.GetByUsernameAsync($"missing_{Guid.NewGuid():N}");
 
         user.Should().BeNull();
     }
@@ -112,9 +103,10 @@ public sealed class LoginUserTests(IntegrationTestFixture fixture)
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
         var sender = scope.ServiceProvider.GetRequiredService<ISender>();
 
-        var seededUser = await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        var seededUser = await fixture.SeedUserAsync(username, email, password);
 
-        var loginResult = await sender.Send(new LoginUserCommand(email, password));
+        var loginResult = await sender.Send(new LoginUserCommand(username, password));
 
         loginResult.IsSuccess.Should().BeTrue();
         loginResult.Value!.UserId.Should().Be(seededUser.Id.Value);
@@ -123,70 +115,80 @@ public sealed class LoginUserTests(IntegrationTestFixture fixture)
     }
 
     [Fact]
-    public async Task LoginUserCommand_WrongPassword_ReturnsInvalidCredentials()
+    public async Task LoginUser_UnknownUsernameAndWrongPassword_ReturnSameError_AndCreateNoSession()
     {
         var suffix = Guid.NewGuid().ToString("N")[..8];
+        var username = $"user_{suffix}";
         var email = $"login_{suffix}@example.com";
+        const string password = "SecurePass1!";
+        await fixture.SeedUserAsync(username, email, password);
 
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
-        var sender = scope.ServiceProvider.GetRequiredService<ISender>();
-
-        await fixture.SeedUserAsync($"user_{suffix}", email, "SecurePass1!");
-
-        var loginResult = await sender.Send(new LoginUserCommand(email, "WrongPass1!"));
-
-        loginResult.IsFailure.Should().BeTrue();
-        loginResult.Error!.Code.Should().Be(LoginErrors.InvalidCredentialsCode);
-    }
-
-    [Fact]
-    public async Task LoginUser_UnknownEmail_Returns401_InvalidCredentials_NoSession()
-    {
-        var unknownEmail = $"unknown_{Guid.NewGuid():N}@example.com";
+        var database = scope.ServiceProvider.GetRequiredService<ApplicationDatabaseContext>();
+        var sessionsBefore = await database.UserSessions.CountAsync();
 
         using var client = CreateClient();
-        using var loginResponse = await client.PostAsJsonAsync(
+        using var wrongPasswordResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(unknownEmail, "SecurePass1!"));
+            new LoginUserRequest(username, "WrongPass1!"));
+        using var unknownUserResponse = await client.PostAsJsonAsync(
+            "/api/auth/login",
+            new LoginUserRequest($"unknown_{suffix}", password));
 
-        await LoginUserTestHelpers.AssertInvalidCredentialsAsync(loginResponse);
+        var wrongPasswordProblem = await LoginUserTestHelpers.AssertInvalidCredentialsAsync(wrongPasswordResponse);
+        var unknownUserProblem = await LoginUserTestHelpers.AssertInvalidCredentialsAsync(unknownUserResponse);
+        wrongPasswordProblem.Title.Should().Be(unknownUserProblem.Title);
+        wrongPasswordProblem.Detail.Should().Be(unknownUserProblem.Detail);
+        wrongPasswordProblem.Type.Should().Be(unknownUserProblem.Type);
+        (await database.UserSessions.CountAsync()).Should().Be(sessionsBefore);
     }
 
     [Fact]
-    public async Task LoginUser_MixedCaseEmail_Returns200_WhenNormalizedMatches()
+    public async Task LoginUser_TrimmedMixedCaseUsername_Returns200_WhenNormalizedMatches()
     {
         var suffix = Guid.NewGuid().ToString("N")[..8];
-        var email = $"jane_{suffix}@example.com";
-        var mixedCaseEmail = $"Jane_{suffix}@Example.COM";
+        var email = $"contact_{suffix}@example.com";
+        var mixedCaseUsername = $"  Jane_{suffix.ToUpperInvariant()}  ";
         const string password = "SecurePass1!";
 
         using var loginClient = CreateClient();
 
-        await fixture.SeedUserAsync($"jane_{suffix}", email, password);
+        var username = $"jane_{suffix}";
+        await fixture.SeedUserAsync(username, email, password);
 
         using var loginResponse = await loginClient.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(mixedCaseEmail, password));
+            new LoginUserRequest(mixedCaseUsername, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         loginResponse.Headers.Should().ContainKey("Set-Cookie");
     }
 
     [Fact]
-    public async Task LoginUser_FailedLogin_DoesNotInsert_UserSession()
+    public async Task LoginUser_AfterProfileEmailChange_SameUsernameReturnsUpdatedProfile()
     {
-        await using var scope = fixture.Factory.Services.CreateAsyncScope();
-        var databaseContext = scope.ServiceProvider.GetRequiredService<ApplicationDatabaseContext>();
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var username = $"sprinter_{suffix}";
+        var originalEmail = $"original_{suffix}@example.com";
+        var updatedEmail = $"updated_{suffix}@example.com";
+        const string password = "SecurePass1!";
+        var seededUser = await fixture.SeedUserAsync(username, originalEmail, password);
+        var request = new LoginUserRequest(username, password);
 
-        var totalSessionsBefore = await databaseContext.UserSessions.CountAsync();
+        using var client = CreateClient();
+        using var login = await client.PostAsJsonAsync("/api/auth/login", request);
+        login.EnsureSuccessStatusCode();
 
-        using var unknownEmailClient = CreateClient();
-        using var unknownEmailResponse = await unknownEmailClient.PostAsJsonAsync(
-            "/api/auth/login",
-            new LoginUserRequest($"unknown_{Guid.NewGuid():N}@example.com", "SecurePass1!"));
+        using var profile = await client.PatchAsJsonAsync("/api/users/me", new UpdateProfileRequest(null, updatedEmail));
+        profile.EnsureSuccessStatusCode();
 
-        await LoginUserTestHelpers.AssertInvalidCredentialsAsync(unknownEmailResponse);
+        using var freshClient = CreateClient();
+        using var relogin = await freshClient.PostAsJsonAsync("/api/auth/login", request);
+        relogin.EnsureSuccessStatusCode();
 
-        (await databaseContext.UserSessions.CountAsync()).Should().Be(totalSessionsBefore);
+        var body = await relogin.Content.ReadFromJsonAsync<LoginUserResponse>();
+        body.Should().NotBeNull();
+        body!.UserId.Should().Be(seededUser.Id.Value);
+        body.Email.Should().Be(updatedEmail);
     }
 }

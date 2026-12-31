@@ -18,10 +18,10 @@ public sealed class LoginUserCommandHandler(
         LoginUserCommand command,
         CancellationToken cancellationToken)
     {
-        var email = EmailAddress.Create(command.Email);
+        var username = Username.Create(command.Username);
         var password = Password.ForCredentialVerification(command.Password);
 
-        var user = await userRepository.GetByEmailAsync(email.Value, cancellationToken);
+        var user = await userRepository.GetByUsernameAsync(username.Value, cancellationToken);
         if (user is null || !passwordHasher.Verify(password, user.PasswordHash))
         {
             return LoginErrors.InvalidCredentials;
@@ -37,7 +37,7 @@ public sealed class LoginUserCommandHandler(
         return new LoginUserResult(
             user.Id.Value,
             user.DisplayName.Value,
-            email.DisplayValue,
+            user.Email.DisplayValue,
             user.Role.ToString(),
             session.SessionId,
             session.ExpiresAt);

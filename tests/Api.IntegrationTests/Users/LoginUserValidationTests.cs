@@ -26,38 +26,40 @@ public sealed class LoginUserValidationTests(IntegrationTestFixture fixture)
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
         var sender = scope.ServiceProvider.GetRequiredService<ISender>();
 
-        var act = async () => await sender.Send(new LoginUserCommand("not-an-email", "SecurePass1!"));
+        var act = async () => await sender.Send(new LoginUserCommand("invalid username", "SecurePass1!"));
 
         var result = await act.Should().NotThrowAsync();
         result.Subject.IsFailure.Should().BeTrue();
         result.Subject.Error!.Code.Should().Be(Error.ValidationFailedCode);
     }
 
-    [Fact]
-    public async Task LoginUser_InvalidEmail_Returns422()
+    [Theory]
+    [InlineData("legacy@example.com")]
+    [InlineData("two words")]
+    [InlineData("_invalid-start")]
+    [InlineData("đăng-nhập")]
+    [InlineData("   ")]
+    public async Task LoginUser_InvalidUsername_Returns422(string username)
     {
         using var response = await _client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest("not-an-email", "SecurePass1!"));
+            new LoginUserRequest(username, "SecurePass1!"));
 
         await LoginUserTestHelpers.AssertValidationFailedAsync(
             response,
             assertErrors: errors =>
             {
-                errors.Should().ContainKey("email");
-                errors["email"].Should().NotBeEmpty();
+                errors.Should().ContainKey("username");
+                errors["username"].Should().NotBeEmpty();
             });
     }
 
     [Fact]
     public async Task LoginUser_EmptyPassword_Returns422()
     {
-        var suffix = Guid.NewGuid().ToString("N")[..8];
-        var email = $"login_{suffix}@example.com";
-
         using var response = await _client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, string.Empty));
+            new LoginUserRequest("valid-username", string.Empty));
 
         await LoginUserTestHelpers.AssertValidationFailedAsync(
             response,
@@ -66,6 +68,20 @@ public sealed class LoginUserValidationTests(IntegrationTestFixture fixture)
                 errors.Should().ContainKey("password");
                 errors["password"].Should().NotBeEmpty();
             });
+    }
+
+    [Fact]
+    public async Task LoginUser_EmailOnlyPayloadWithMatchingPassword_Returns400WithoutCookie()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var email = $"legacy_{suffix}@example.com";
+        const string password = "SecurePass1!";
+        await fixture.SeedUserAsync($"sprinter_{suffix}", email, password);
+
+        using var response = await _client.PostAsJsonAsync("/api/auth/login", new { email, password });
+
+        await HttpValidationAssertions.AssertInvalidRequestAsync(response);
+        response.Headers.Contains("Set-Cookie").Should().BeFalse();
     }
 
     [Fact]
@@ -78,7 +94,7 @@ public sealed class LoginUserValidationTests(IntegrationTestFixture fixture)
 
         using var response = await _client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest("not-an-email", "SecurePass1!"));
+            new LoginUserRequest("legacy@example.com", "SecurePass1!"));
 
         await LoginUserTestHelpers.AssertValidationFailedAsync(response);
 
@@ -92,7 +108,8 @@ public sealed class LoginUserValidationTests(IntegrationTestFixture fixture)
         var email = $"login_{suffix}@example.com";
         const string password = "SecurePass1!";
 
-        var seededUser = await fixture.SeedUserAsync($"user_{suffix}", email, password);
+        var username = $"user_{suffix}";
+        var seededUser = await fixture.SeedUserAsync(username, email, password);
 
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
         var databaseContext = scope.ServiceProvider.GetRequiredService<ApplicationDatabaseContext>();
@@ -105,7 +122,7 @@ public sealed class LoginUserValidationTests(IntegrationTestFixture fixture)
 
         using var loginResponse = await loginClient.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginUserRequest(email, password));
+            new LoginUserRequest(username, password));
 
         loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         loginResponse.Headers.Should().ContainKey("Set-Cookie");
