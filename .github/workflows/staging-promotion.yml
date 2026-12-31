@@ -1,0 +1,52 @@
+name: Staging promotion
+
+on:
+  # Use the workflow and verifier from the staging base. Never check out the PR head.
+  pull_request_target:
+    branches: [staging]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify cherry-picks without running PR code
+        id: promotion
+        env:
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [[ "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" || ! "$HEAD_BRANCH" =~ ^promote/staging-[a-z0-9][a-z0-9-]*$ ]]; then
+            echo "::error::Use a promote/staging-* branch in this repository."
+            exit 1
+          fi
+          git fetch --no-tags origin "$HEAD_SHA"
+          node scripts/staging/verify-promotion.mjs "$BASE_SHA" "$HEAD_SHA"
+
+      - name: Report the required status on the PR head
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.promotion.outcome }}
+        run: |
+          state=failure
+          if [[ "$OUTCOME" == success ]]; then
+            state=success
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
+            -f state="$state" -f context=staging/promotion \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
