@@ -1,4 +1,4 @@
-﻿---
+---
 name: openapi-contract-sync
 description: Keeps the REST OpenAPI contract and frontend TypeScript types in sync with EnglishSprint.Api. Use when adding or changing HTTP endpoints, updating contracts/openapi/api.v1.yaml, running api:export/api:verify/api:codegen, fixing CI OpenAPI drift, or wiring type-safe API clients from generated paths/components.
 ---

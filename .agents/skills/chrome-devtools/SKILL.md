@@ -1,4 +1,4 @@
-﻿---
+---
 name: chrome-devtools
 description: >
   Entry point for the chrome-devtools MCP server - drive and inspect a real Chrome

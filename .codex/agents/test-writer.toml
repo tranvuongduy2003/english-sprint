@@ -1,4 +1,4 @@
-﻿name = "test-writer"
+name = "test-writer"
 description = "Use this medium-reasoning subagent to write focused tests for one planned English Sprint spec slice from its docs/specs acceptance criteria, implementation plan, and actual code. It writes and edits test code only, may build to confirm tests compile, and reports coverage gaps. Final test execution and coverage enforcement remain owned by the main agent."
 model_reasoning_effort = "medium"
 sandbox_mode = "workspace-write"

@@ -1,4 +1,4 @@
-﻿---
+---
 name: aspire-mcp
 description: >
   Entry point for the aspire MCP server - query and interact with the running .NET

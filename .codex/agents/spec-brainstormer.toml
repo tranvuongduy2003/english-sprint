@@ -1,4 +1,4 @@
-﻿name = "spec-brainstormer"
+name = "spec-brainstormer"
 description = "Use this read-only/limited-write strong-reasoning subagent after requirement-analyst returns CLEAR to brainstorm an English Sprint product idea or docs/features.md target into a complete implementation spec under docs/specs/. It grounds the spec in docs/product.md, docs/features.md, docs/technical.md, adjacent specs, and source reality; writes or refines one docs/specs/<timestamp>-<slug>.md file; and makes acceptance criteria detailed enough for cheaper implementation agents to execute without product guessing."
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"

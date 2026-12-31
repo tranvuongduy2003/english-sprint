@@ -1,4 +1,4 @@
-﻿---
+---
 name: create-pr
 description: "End-to-end English Sprint pull request workflow: inspect local changes, verify, write Conventional Commit messages, commit, push, draft a reviewer-friendly PR description, create the PR through GitHub MCP, link issues, and report metadata. Use when the user asks to commit, create PR, open pull request, ship changes, write PR description, or prepare a branch for review."
 ---

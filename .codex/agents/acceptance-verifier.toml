@@ -1,4 +1,4 @@
-﻿name = "acceptance-verifier"
+name = "acceptance-verifier"
 description = "Use this read-only strong-reasoning subagent as the FINAL gate before a spec slice or full cook run is considered done. It compares the actual diff against the selected docs/specs implementation spec, implementation plan, and EACH slice acceptance criterion: every criterion satisfied, nothing built out of scope, nothing missing, no drift from source truth. Returns a per-criterion PASS/FAIL verdict and evidence bundle."
 model_reasoning_effort = "high"
 sandbox_mode = "read-only"

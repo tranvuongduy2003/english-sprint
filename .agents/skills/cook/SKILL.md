@@ -1,4 +1,4 @@
-﻿---
+---
 name: cook
 description: "Run the complete English Sprint idea-to-implementation loop: brainstorm from a user idea or docs/features.md target, create or refine a committed docs/specs implementation spec, produce a detailed implementation plan, implement in small feature slices, test, review, verify, and prepare an optional PR handoff."
 ---

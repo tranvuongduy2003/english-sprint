@@ -1,4 +1,4 @@
-﻿name = "requirement-analyst"
+name = "requirement-analyst"
 description = "Use this read-only strong-reasoning subagent as the FIRST gate for English Sprint idea-to-spec work, before brainstorm, planning, or implementation. It checks whether a user idea, docs/features.md target, existing docs/specs file, or supplied work item has enough grounded context to safely create or refine an implementation spec without contradicting docs/product.md, docs/features.md, docs/technical.md, existing specs, or source reality. Returns an Idea Clarity Report with a hard verdict of CLEAR, CLEAR_FOR_SUBSET, or NEEDS-CLARIFICATION."
 model_reasoning_effort = "high"
 sandbox_mode = "read-only"

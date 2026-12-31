@@ -1,4 +1,4 @@
-﻿---
+---
 name: github-mcp
 description: Use the configured GitHub MCP server for repository, issue, pull request, workflow, branch, commit, and code-search operations. Use for all GitHub automation in this repository.
 ---

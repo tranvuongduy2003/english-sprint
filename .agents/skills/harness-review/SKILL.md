@@ -1,4 +1,4 @@
-﻿---
+---
 name: harness-review
 description: Review Codex harness telemetry, agents, skills, hooks, rules, evals, and propose governed improvements.
 ---

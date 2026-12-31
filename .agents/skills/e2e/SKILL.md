@@ -1,4 +1,4 @@
-﻿---
+---
 name: e2e
 description: "Source-driven workflow for English Sprint Playwright E2E work under e2e/: discover current browser tests, page objects, fixtures, auth/session setup, Aspire-backed runtime behavior, and verification for critical user journeys such as registration, login, logout, protected routes, and authorization. Use when adding, changing, reviewing, or debugging e2e/** tests."
 ---
