@@ -94,10 +94,12 @@ to `true`. The next successful promotion deploys both services.
 
 ## Synthetic account provisioning
 
-From a trusted shell, inject the staging database connection into `ConnectionStrings__App`
-and a generated, unique password of at least 20 characters into
-`ENGLISH_SPRINT_STAGING_SEED_PASSWORD`. The password must satisfy the app's password rules.
-Run the seeder with explicit staging opt-in. Rerunning it resets the fixture credentials.
+From a trusted shell, inject the direct Neon staging connection into `ConnectionStrings__App`
+with `SSL Mode=VerifyFull` and run the seeder with explicit staging opt-in. It provisions the
+synthetic `admin` account with the approved default fixture credential. To override the default,
+supply a distinct staging password of at least 20 characters through
+`ENGLISH_SPRINT_STAGING_SEED_PASSWORD`. It must satisfy the app's password rules.
+Rerunning the seeder updates the same admin fixture's credential.
 
 ```powershell
 $env:ENGLISH_SPRINT_SEED = 'true'
@@ -105,8 +107,10 @@ $env:ENGLISH_SPRINT_SEED_TARGET = 'staging'
 dotnet run --project src/DataSeeder/EnglishSprint.DataSeeder.csproj -c Release
 ```
 
-Use the protected preview URL to sign in with a synthetic fixture. Confirm that refreshing
-preserves the session and that signing out clears it.
+Use the protected preview URL to sign in with the `admin` username and the credential used
+for provisioning. Confirm that refreshing preserves the session and that signing out clears it.
+Vercel preview protection covers the web origin. The separate Render API origin uses the API's
+authentication and authorization for protected operations. Only synthetic data belongs in staging.
 
 ## Recovery
 
