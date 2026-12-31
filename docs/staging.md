@@ -16,6 +16,50 @@ Staging uses the `staging` branch and synthetic fixtures. The deployment workflo
 the same CI suite as `main`, then releases the tested commit to Render and publishes a
 protected Vercel preview. GitHub Actions records the preview URL after its smoke checks.
 
+## Promote changes from main
+
+`main` is the development branch. After its CI passes, fetch and cherry-pick the
+selected commits in dependency order onto a fresh branch from `origin/staging`.
+The promotion script does this and adds the source SHA to each commit.
+
+```powershell
+pwsh -File scripts/staging/Promote-Staging.ps1 -BranchName promote/staging-practice -Commit <main-sha> -Push
+```
+
+In a PowerShell session, invoke the script directly with `-Commit <first-sha>,<second-sha>`
+to promote several commits. Open a PR into `staging`. After the promotion and CI
+checks pass, select **Rebase and merge**. The resulting `staging` push reruns
+verification and CI, then deploys automatically when `STAGING_DEPLOY_ENABLED` is
+`true`.
+
+If a cherry-pick conflicts, resolve the dependency on `main` or include the
+missing prerequisite commits. If `staging` advances, recreate the promotion
+from the updated base so CI tests against the current staged code.
+
+To get an early local error when attempting a direct push to `staging`, install
+the versioned hook in a clone without an existing hook configuration.
+
+```powershell
+git config --local core.hooksPath .githooks
+```
+
+## GitHub permissions
+
+The [staging ruleset](../.github/staging-ruleset.json) requires up-to-date PRs,
+passing GitHub Actions CI and promotion checks, resolved conversations, and rebase
+merges. It blocks direct pushes, force pushes, and deletion without bypass actors.
+Repository writers can publish promotion branches and merge eligible PRs. The
+ruleset uses zero mandatory approvals so the sole repository maintainer can
+release. Only repository administrators can change the ruleset and configure
+the staging environment.
+
+To restore the ruleset on this repository if it has been removed, run as a repo
+administrator from the root. Edit the existing ruleset in GitHub if it already exists.
+
+```powershell
+gh api --method POST 'repos/{owner}/{repo}/rulesets' --input .github/staging-ruleset.json
+```
+
 ## One-time setup
 
 1. In Neon, create a dedicated staging project with database `english_sprint_staging`.
@@ -46,7 +90,7 @@ protected Vercel preview. GitHub Actions records the preview URL after its smoke
 | `VERCEL_AUTOMATION_BYPASS_SECRET` | Secret | Staging project's Protection Bypass for Automation secret |
 
 Once the environment is configured, set the **repository** variable `STAGING_DEPLOY_ENABLED`
-to `true` and push to `staging`. The next green run deploys both services.
+to `true`. The next successful promotion deploys both services.
 
 ## Synthetic account provisioning
 
@@ -67,5 +111,6 @@ preserves the session and that signing out clears it.
 ## Recovery
 
 Inspect the GitHub Actions run and the Render deploy for the recorded commit. If a release
-fails after Render is live, retry that commit or revert it on `staging` and let CI redeploy
-both tiers. Review migration compatibility before reverting across a schema change.
+fails after Render is live, rerun the failed deployment. To revert, land the corrective
+commit on `main` and promote it through a new staging PR. Review migration compatibility
+before reverting across a schema change.

@@ -40,6 +40,13 @@ non-durable notifications. Deadline processing must recover from downtime throug
 
 ## Cloud staging
 
+The default branch `main` is the development branch and runs CI. Promote selected
+commits from `main` to `staging` with provenance-preserving cherry-picks on a
+promotion branch. GitHub requires a pull request, a passing promotion check and
+passing CI before a rebase merge into `staging`. It blocks direct pushes, force
+pushes and deletion. Deployment credentials are scoped to the `staging` environment,
+which permits only the `staging` branch.
+
 The `staging` branch uses a separate Render API service, a dedicated synthetic-only Neon
 PostgreSQL database and protected Vercel preview deployments. GitHub Actions runs the
 local CI suite before releasing the tested commit to Render and publishing the frontend

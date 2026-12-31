@@ -3,21 +3,36 @@ name: Staging
 on:
   push:
     branches: [staging]
+  pull_request:
+    branches: [staging]
 
 permissions:
   contents: read
 
 concurrency:
-  group: english-sprint-staging
+  group: english-sprint-staging-${{ github.event.pull_request.number || 'deploy' }}
   cancel-in-progress: false
 
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
+  verify-promotion:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    env:
+      STAGING_BASE: ${{ github.event.before }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: node scripts/staging/verify-promotion.mjs "$STAGING_BASE" "$GITHUB_SHA"
+
   deploy:
-    needs: ci
-    if: vars.STAGING_DEPLOY_ENABLED == 'true'
+    needs: [ci, verify-promotion]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging' && vars.STAGING_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     environment: staging
@@ -65,7 +80,13 @@ jobs:
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
-        run: bash scripts/staging/deploy-render.sh
+        run: |
+          current_sha="$(git ls-remote --exit-code origin refs/heads/staging | cut -f1)"
+          if [[ "$GITHUB_SHA" != "$current_sha" ]]; then
+            echo "::error::Staging has advanced. Deploy the current staging commit."
+            exit 1
+          fi
+          bash scripts/staging/deploy-render.sh
 
       - name: Publish the protected Vercel preview
         id: preview
