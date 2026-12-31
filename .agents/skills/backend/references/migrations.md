@@ -13,7 +13,7 @@ Use this only after source scouting shows a schema change is required. `src/Infr
 
 ## Generate And Review
 
-Use the repository's existing EF tooling pattern discovered from project files and scripts. After generation, review the migration, designer, and snapshot for unintended table/column churn, nullable changes, delete behavior, indexes, defaults, and concurrency tokens.
+Use `scripts/New-Migration.ps1 -Name <Name>` as directed by the root `AGENTS.md`. After generation, review the migration, designer, and snapshot for unintended table/column churn, nullable changes, delete behavior, indexes, defaults, and concurrency tokens.
 
 If a REST shape changes with the schema, use `openapi-contract-sync` in the same change.
 

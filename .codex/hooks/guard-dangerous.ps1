@@ -136,6 +136,14 @@ if ($toolName -in @('Write', 'Edit', 'MultiEdit', 'apply_patch')) {
 if ($toolName -in @('Bash', 'exec_command', 'functions.exec_command')) {
     $command = [string](Get-InputValue -Object $toolInput -Names @('command', 'cmd'))
     if (-not [string]::IsNullOrWhiteSpace($command)) {
+        $efInvocation = '(?m)(?:^|[;&|{])[^\S\r\n]*(?:&\s*)?(?:dotnet(?:\.exe)?\s+(?:ef|tool\s+run\s+dotnet-ef)|dotnet-ef(?:\.exe)?)\s+(?:--\s+)?'
+        if ($command -match ($efInvocation + 'migrations\s+add\b')) {
+            Deny -Reason 'Scaffold EF Core migrations with scripts/New-Migration.ps1 -Name <Name>.' -SessionId $sessionId
+        }
+        if ($command -match ($efInvocation + 'database\s+update\b')) {
+            Deny -Reason 'Apply EF Core migrations with scripts/Update-Database.ps1 and set ConnectionStrings__App for the intended development database.' -SessionId $sessionId
+        }
+
         $rules = @(
             @{ Pattern = 'rm\s+-[a-zA-Z]*r[a-zA-Z]*f|rm\s+-[a-zA-Z]*f[a-zA-Z]*r'; Reason = 'recursive force delete' },
             @{ Pattern = 'Remove-Item[^\n]*-Recurse'; Reason = 'recursive Remove-Item' },

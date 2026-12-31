@@ -60,7 +60,7 @@ Guidelines:
 
 ## How it fits this project
 
-- The web dev server runs on **port 5000** and proxies `/api` and `/api` to the API URL from VITE_API_URL (see `web/AGENTS.md`). Start the local stack with `$aspire-mcp` (or `powershell -NoProfile -ExecutionPolicy Bypass -File dotnet run --project src/AppHost/EnglishSprint.AppHost.csproj`), then point `navigate_page` at `http://localhost:5000`.
+- The web dev server runs on **port 5000** and proxies `/api` to the API URL from VITE_API_URL (see `web/AGENTS.md`). Start the local stack with `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Start-Aspire.ps1`, then point `navigate_page` at `http://localhost:5000`.
 - Use this to confirm a web change renders and behaves correctly end-to-end, to read console/network detail while debugging, and as the browser-driving backend for the `verify` acceptance gate.
 - User data (names, sensitive identifiers) must never be copied into logs, comments, or persistent files - the browser exposes real data, so treat screenshots and network bodies as sensitive (sensitive data policy).
 - For scripted, committed browser tests use Playwright and the `e2e` skill instead; this MCP server is for interactive verification and debugging during development.
