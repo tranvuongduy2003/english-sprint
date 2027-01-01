@@ -56,7 +56,20 @@ export function QuestionRenderer({
             const labelId = `${optionId}-label`
             return (
               <Field key={option.id} orientation="horizontal">
-                <RadioGroupItem id={optionId} value={option.id} aria-labelledby={labelId} />
+                <RadioGroupItem
+                  id={optionId}
+                  value={option.id}
+                  aria-labelledby={labelId}
+                  onKeyDown={(event) => {
+                    if (event.key === ' ' && !disabled) {
+                      // Dispatch a separate click because Base UI cancels the composite Space event.
+                      event.preventDefault()
+                      if (!event.repeat) {
+                        event.currentTarget.click()
+                      }
+                    }
+                  }}
+                />
                 <FieldLabel id={labelId} htmlFor={optionId} className="min-w-0">
                   <span lang="en" className="wrap-anywhere">
                     {option.label}
