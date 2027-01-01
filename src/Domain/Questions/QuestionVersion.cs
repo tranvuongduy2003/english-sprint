@@ -49,6 +49,26 @@ public sealed class QuestionVersion
         _ => throw new InvalidOperationException("A validated question kind is required.")
     };
 
+    internal (string CanonicalAnswerDisplay, string ExplanationVi) GetConfirmationDisplay()
+    {
+        var canonicalAnswerDisplay = Kind switch
+        {
+            QuestionKind.Choice or QuestionKind.Listen => Options.Single(option => option.Id == _content.CorrectOptionId).Label,
+            QuestionKind.Fill => _content.CanonicalAnswer!,
+            QuestionKind.Order => GetCanonicalOrderDisplay(),
+            _ => throw new InvalidOperationException("A validated question kind is required.")
+        };
+
+        return (canonicalAnswerDisplay, _content.ExplanationVi!);
+    }
+
+    private string GetCanonicalOrderDisplay()
+    {
+        var tokenValues = Tokens.ToDictionary(token => token.Id, token => token.Value);
+        var separator = _content.Joiner == OrderJoiner.Space ? " " : string.Empty;
+        return string.Join(separator, _content.CanonicalTokenIds!.Select(id => tokenValues[id]));
+    }
+
     private QuestionScore ScoreOption(int optionId)
     {
         if (!Options.Any(option => option.Id == optionId))
